@@ -64,6 +64,18 @@ h1 .hand.real { width: 2.05em; vertical-align: -.16em; }
 .loop > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .loop .hand:not(.real) + svg { display: none; }
 .token { fill: var(--red); }
+.loop > svg { pointer-events: none; }
+.loop .token { opacity: 0; transition: opacity .2s; }
+.loop .real > span { position: relative; }
+.part { position: absolute; inset: 0; transition: background .3s, transform .45s cubic-bezier(.2, 1.6, .4, 1); }
+.part.lit { background: var(--red); transform: scale(1.12); }
+.part.lit:nth-child(even) { transform: none; }
+.part.shake { animation: shake .5s .1s; }
+.step { position: absolute; }
+@keyframes shake { 25% { rotate: -4deg; } 50% { rotate: 3.5deg; } 75% { rotate: -2deg; } }
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.sweep { --m: conic-gradient(from -35deg at 46% 52%, #000 var(--sweep), transparent calc(var(--sweep) + 8deg)); -webkit-mask: var(--m); mask: var(--m); animation: sweep 2.2s cubic-bezier(.4, 0, .4, 1); }
+@keyframes sweep { to { --sweep: 360deg; } }
 
 .motto { display: grid; place-items: center; padding-block: clamp(72px, 12vw, 150px); }
 .motto .hand { color: var(--red); font-size: clamp(2.8rem, 8vw, 6.5rem); line-height: 1.05; transform: rotate(-2deg); }
@@ -223,6 +235,7 @@ footer :focus-visible { outline-color: var(--paper); }
   }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
+  .hero .loop { animation-timeline: view(); animation-range: exit 15% exit 100%; }
   .card:nth-of-type(n) { --x: 0%; --r: 5deg; animation-timeline: view(); animation-range: cover 0% cover 30%; }
 }
 @keyframes grow { from { transform: scaleX(0); } }

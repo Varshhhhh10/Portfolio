@@ -54,8 +54,7 @@ if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: 
     a.addEventListener("pointerleave", () => { a.style.translate = ""; });
   });
 
-  // Skills list: a tag with the tools behind each skill trails the cursor.
-  const list = document.querySelector(".big-list");
+  // Skills list and agent loop: a tag explaining the hovered item trails the cursor.
   const tag = document.createElement("div");
   tag.className = "tag";
   tag.setAttribute("aria-hidden", "true");
@@ -70,17 +69,20 @@ if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: 
     const moving = Math.abs(dx) + Math.abs(dy) > 0.3;
     frame = moving || tag.classList.contains("on") ? requestAnimationFrame(follow) : 0;
   };
-  list.addEventListener("pointermove", (e) => {
-    const item = e.target.closest("li");
-    const x = Math.min(e.clientX + 22, innerWidth - tag.offsetWidth - 16);
-    // Sits under the hovered line, so it never covers the word being read.
-    mouse = { x, y: item ? item.getBoundingClientRect().bottom - 6 : mouse.y };
-    if (item && !tag.classList.contains("on")) at = { ...mouse };
+  const explain = (e) => {
+    const item = e.target.closest("[data-note]");
     if (item) tag.textContent = item.dataset.note;
+    const x = Math.min(e.clientX + 22, document.documentElement.clientWidth - tag.offsetWidth - 16);
+    // Sits under the hovered line, so it never covers the word being read.
+    mouse = { x, y: item ? item.getBoundingClientRect().bottom + (item.matches("li") ? -6 : 6) : mouse.y };
+    if (item && !tag.classList.contains("on")) at = { ...mouse };
     tag.classList.toggle("on", !!item);
     if (!frame) frame = requestAnimationFrame(follow);
-  });
+  };
   const hide = () => tag.classList.remove("on");
-  list.addEventListener("pointerleave", hide);
+  document.querySelectorAll(".big-list, .loop").forEach((area) => {
+    area.addEventListener("pointermove", explain);
+    area.addEventListener("pointerleave", hide);
+  });
   addEventListener("scroll", hide, { passive: true });
 }

@@ -32,6 +32,7 @@ const Hand = {
     }
     el.replaceChildren(art);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (data.img && el.closest(".loop")) return; // animated by loop.js
     if (data.lines) return Hand.type(el, art, data);
     // Below the intro, style.css ties the writing to scroll where it can.
     if (el.closest("section:not(.hero)") && CSS.supports("animation-timeline: view()")) return;
