@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Handwriting pad</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  main { max-width: 900px; padding-block: 40px 140px; }
+  h1 { font: 600 2rem/1.2 var(--body); text-transform: none; color: var(--ink); }
+  main > p { margin-top: 10px; max-width: 42em; }
+  .pad { margin-top: 40px; }
+  .pad h2 { font: 600 1.125rem/1.4 var(--body); margin-bottom: 8px; }
+  canvas { display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; touch-action: none; cursor: crosshair; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  button, .file { position: relative; font: 500 1rem/1.4 var(--body); padding: 11px 16px; border: 1px solid var(--ink); border-radius: 6px; background: none; color: var(--ink); cursor: pointer; }
+  .file:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
+  .file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .save { position: fixed; inset: auto 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px clamp(16px, 4vw, 56px); background: var(--paper); border-top: 1px solid var(--line); }
+  .save button { background: var(--ink); color: var(--paper); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Handwriting pad</h1>
+  <p>Write each phrase with a stylus, finger or mouse. Or write it on plain white paper with a dark pen, photograph that phrase on its own, and choose the photo.</p>
+  <p>Then download the file and put it in the <b>assets</b> folder, replacing handwriting.js.</p>
+  <div id="pads"></div>
+</main>
+<div class="save"><button id="save">Download handwriting.js</button><span id="status" role="status"></span></div>
+
+<script src="assets/handwriting.js"></script>
+<script src="assets/hand.js"></script>
+<script>
+const PHRASES = [
+  ["signature", "Varshini", 360],
+  ["motto", "I keep iterating / until it works / every time. (three lines)", 640],
+  ["winner", "Winner!", 360],
+  ["contact", "Let’s talk", 360],
+];
+const W = 1000, PEN = 8, KEY = "handwriting-draft";
+const note = document.getElementById("status");
+let draft = {};
+try { draft = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const art = { ...window.HANDWRITING, ...draft };
+function keep() {
+  try { localStorage.setItem(KEY, JSON.stringify(art)); note.textContent = "Draft kept in this browser"; }
+  catch { note.textContent = "Download before closing this page"; }
+}
+
+// Crops strokes to the ink so the site can size them predictably.
+function pack(strokes) {
+  const xs = strokes.flatMap((s) => s.filter((_, i) => i % 2 === 0));
+  const ys = strokes.flatMap((s) => s.filter((_, i) => i % 2));
+  const x = Math.min(...xs) - PEN, y = Math.min(...ys) - PEN;
+  const r = (n) => Math.round(n * 10) / 10;
+  return {
+    w: r(Math.max(...xs) - x + PEN), h: r(Math.max(...ys) - y + PEN), pen: PEN,
+    strokes: strokes.map((s) => s.map((v, i) => r(v - (i % 2 ? y : x)))),
+  };
+}
+
+// Turns a photo into ink on transparency. Comparing each pixel with its
+// blurred surroundings copes with shadows and off-white paper.
+async function fromPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const make = (cw, ch) => Object.assign(document.createElement("canvas"), { width: cw, height: ch });
+  const c = make(w, h), g = c.getContext("2d", { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, w, h);
+  const px = g.getImageData(0, 0, w, h);
+  const small = make(Math.max(1, w >> 5), Math.max(1, h >> 5));
+  const sg = small.getContext("2d");
+  sg.imageSmoothingQuality = "high";
+  sg.drawImage(c, 0, 0, small.width, small.height);
+  const back = make(w, h), bg = back.getContext("2d", { willReadFrequently: true });
+  bg.drawImage(small, 0, 0, w, h);
+  const paper = bg.getImageData(0, 0, w, h).data, d = px.data;
+  const lum = (a, i) => a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11;
+  const rows = new Array(h).fill(0), cols = new Array(w).fill(0);
+  for (let i = 0; i < d.length; i += 4) {
+    const a = Math.max(0, Math.min(255, (lum(paper, i) - lum(d, i) - 22) * 7));
+    d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = a;
+    if (a > 140) { rows[(i / 4 / w) | 0]++; cols[(i / 4) % w]++; }
+  }
+  const on = (n) => n > 1;
+  const x0 = cols.findIndex(on), y0 = rows.findIndex(on);
+  if (x0 < 0 || y0 < 0) throw new Error("No writing found. Try a darker pen or more light.");
+  const x1 = cols.findLastIndex(on), y1 = rows.findLastIndex(on);
+  g.putImageData(px, 0, 0);
+  const out = make(x1 - x0 + 9, y1 - y0 + 9);
+  out.getContext("2d").drawImage(c, 4 - x0, 4 - y0);
+  return { w: out.width, h: out.height, img: out.toDataURL("image/png") };
+}
+
+for (const [key, text, H] of PHRASES) {
+  const box = document.createElement("section");
+  box.className = "pad";
+  box.innerHTML = `<h2></h2><canvas width="${W}" height="${H}"></canvas><div class="tools">
+    <button class="undo">Undo stroke</button><button class="clear">Clear</button>
+    <label class="file">Choose photo<input type="file" accept="image/*"></label></div>`;
+  box.querySelector("h2").textContent = text;
+  document.getElementById("pads").append(box);
+  const canvas = box.querySelector("canvas"), g = canvas.getContext("2d");
+  canvas.setAttribute("aria-label", `Writing area for ${text}`);
+  let strokes = [], live = null;
+
+  function draw() {
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = "#e33529"; g.lineWidth = PEN; g.lineCap = g.lineJoin = "round";
+    strokes.forEach((s) => g.stroke(new Path2D(Hand.path(s))));
+    const saved = art[key];
+    if (saved && saved.img) {
+      const im = new Image();
+      im.onload = () => {
+        if (art[key] !== saved) return;
+        const k = Math.min((W - 60) / saved.w, (H - 60) / saved.h);
+        g.drawImage(im, (W - saved.w * k) / 2, (H - saved.h * k) / 2, saved.w * k, saved.h * k);
+      };
+      im.src = saved.img;
+    }
+  }
+  function commit() {
+    if (strokes.length) art[key] = pack(strokes); else delete art[key];
+    keep(); draw();
+  }
+  const at = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
+  };
+  canvas.onpointerdown = (e) => {
+    if (live || e.button) return;
+    canvas.setPointerCapture(e.pointerId);
+    if (art[key] && art[key].img) delete art[key];
+    live = at(e); strokes.push(live); draw();
+  };
+  canvas.onpointermove = (e) => {
+    if (!live) return;
+    const points = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const p of points.length ? points : [e]) {
+      const [x, y] = at(p);
+      if (Math.hypot(x - live[live.length - 2], y - live[live.length - 1]) > 3) live.push(x, y);
+    }
+    draw();
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { if (live) { live = null; commit(); } };
+  box.querySelector(".undo").onclick = () => { if (strokes.length) { strokes.pop(); commit(); } };
+  box.querySelector(".clear").onclick = () => { strokes = []; commit(); };
+  box.querySelector("input").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    try { const photo = await fromPhoto(file); strokes = []; art[key] = photo; keep(); draw(); }
+    catch (err) { note.textContent = err.message || "That photo could not be read"; }
+  };
+
+  // Reopen earlier writing, centred on the pad.
+  if (art[key] && art[key].strokes) {
+    const { w, h } = art[key];
+    strokes = art[key].strokes.map((s) => s.map((v, i) => v + (i % 2 ? (H - h) / 2 : (W - w) / 2)));
+  }
+  draw();
+}
+
+document.getElementById("save").onclick = () => {
+  const missing = PHRASES.filter(([k]) => !art[k]).map(([, t]) => t.split(" (")[0]);
+  const url = URL.createObjectURL(new Blob([`window.HANDWRITING = ${JSON.stringify(art)};\n`], { type: "text/javascript" }));
+  Object.assign(document.createElement("a"), { href: url, download: "handwriting.js" }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  note.textContent = missing.length ? `Downloaded. Still to write: ${missing.join(", ")}` : "Downloaded. Now move it into the assets folder.";
+};
+</script>
+</body>
+</html>
