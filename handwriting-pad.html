@@ -35,9 +35,13 @@
 <script>
 const PHRASES = [
   ["signature", "Varshini", 360],
-  ["motto", "I keep iterating / until it works / every time. (three lines)", 640],
+  ["hello", "Hello!", 480],
+  ["loop", "The agent loop", 760],
+  ["motto", "I keep iterating / until it works / every time (three lines)", 640],
+  ["favourite", "My favourite", 360],
   ["winner", "Winner!", 360],
-  ["contact", "Let’s talk", 360],
+  ["contact", "Let’s talk :)", 360],
+  ["thanks", "Thanks for / stopping by! (two lines)", 480],
 ];
 const W = 1000, PEN = 8, KEY = "handwriting-draft";
 const note = document.getElementById("status");
@@ -109,7 +113,7 @@ for (const [key, text, H] of PHRASES) {
 
   function draw() {
     g.clearRect(0, 0, W, H);
-    g.strokeStyle = "#e33529"; g.lineWidth = PEN; g.lineCap = g.lineJoin = "round";
+    g.strokeStyle = "#1c1b1a"; g.lineWidth = PEN; g.lineCap = g.lineJoin = "round";
     strokes.forEach((s) => g.stroke(new Path2D(Hand.path(s))));
     const saved = art[key];
     if (saved && saved.img) {

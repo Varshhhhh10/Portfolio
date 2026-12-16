@@ -28,34 +28,23 @@
 <main id="main">
   <section class="hero wrap">
     <div>
-      <h1>Hello, I’m <span>Varshini</span></h1>
+      <h1><span class="hand" data-hand="hello">Hello!</span> I’m <span class="name">Varshini S</span></h1>
       <p class="role">GenAI &amp; Agentic AI Engineer</p>
       <p class="lede">I build AI agents, RAG pipelines and the automation that connects them to real work. Currently an AI Research Intern at Tieto in Bengaluru.</p>
       <p class="actions"><a class="button" href="#work">See my work</a> <a class="link" href="mailto:10varshini.s@gmail.com">Email me</a></p>
     </div>
 
-    <svg class="loop" viewBox="0 0 520 480" role="img" aria-label="An agent loop: plan, retrieve, act, evaluate, then back to plan until the answer is good enough.">
-      <path id="orbit" class="orbit" d="M260 82 C372 82 436 136 436 238 C436 342 372 398 260 398 C148 398 86 342 86 238 C86 136 148 82 260 82Z"/>
-      <g class="arrows">
-        <path d="M424 188 L436 204 L449 187"/>
-        <path d="M341 375 L324 391 L344 403"/>
-        <path d="M74 290 L86 273 L100 288"/>
-        <path d="M177 78 L196 89 L182 106"/>
-      </g>
-      <circle class="token" r="9"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#orbit"/></animateMotion></circle>
-      <g>
-        <rect x="200" y="52" width="120" height="60" rx="8"/><text x="260" y="88">plan</text>
-        <rect x="368" y="208" width="136" height="60" rx="8"/><text x="436" y="244">retrieve</text>
-        <rect x="200" y="368" width="120" height="60" rx="8"/><text x="260" y="404">act</text>
-        <rect class="hot" x="16" y="208" width="140" height="60" rx="8"/><text class="on" x="86" y="244">evaluate</text>
-      </g>
-      <text class="mid" x="262" y="232">Not good enough?</text>
-      <text class="mid" x="262" y="260">Go again.</text>
-    </svg>
+    <div class="loop">
+      <div class="hand" data-hand="loop">Plan, retrieve, act, evaluate. <br>Not good enough? Go again!</div>
+      <!-- Coordinates follow the photo of the drawing, so the dot rides along the arrows. -->
+      <svg viewBox="48 171 1464 1087" aria-hidden="true">
+        <circle class="token" r="19"><animateMotion dur="8s" repeatCount="indefinite" path="M845 290C990 300 1090 420 1205 580M1270 875C1240 1090 1090 1150 845 1197M445 1193C300 1110 190 960 243 765M195 555C200 440 310 340 455 318"/></circle>
+      </svg>
+    </div>
   </section>
 
   <section class="motto wrap" aria-label="How I work">
-    <p class="hand" data-hand="motto">I keep iterating<br>until it works<br>every time.</p>
+    <p class="hand" data-hand="motto">I keep iterating <br>until it works <br>every time</p>
   </section>
 
   <section class="does wrap">
@@ -77,6 +66,7 @@
   <section class="work wrap" id="work">
     <h2 class="poster">Work I’ve built</h2>
     <div class="cards">
+      <p class="hand favourite" data-hand="favourite">My favourite</p>
       <article class="card crimson">
         <h3>Tech Utsav AI Agent Platform</h3>
         <p>An agent that coaches rough ideas into submission-ready ones for an internal innovation programme, with an automated review flow behind it.</p>
@@ -138,15 +128,19 @@
       <article><p class="when">Feb 2026</p><h3>Become a Data Analyst</h3><p>LinkedIn Learning certificate covering Power BI and Excel.</p></article>
     </div>
   </section>
+
+<section class="contact wrap" id="contact">
+  <div>
+    <h2 class="hand" data-hand="contact">Let’s talk :)</h2>
+    <a class="mail" href="mailto:10varshini.s@gmail.com">10varshini.s@gmail.com</a>
+    <p class="social"><a href="https://www.linkedin.com/in/varshini-s-10022003v/">LinkedIn</a> <a href="https://github.com/Varshhhhh10">GitHub</a></p>
+  </div>
+  <p class="hand thanks" data-hand="thanks">Thanks for <br>stopping by!</p>
+</section>
 </main>
 
-<footer id="contact">
-  <div class="wrap">
-    <h2 class="hand" data-hand="contact">Let’s talk</h2>
-    <a class="mail" href="mailto:10varshini.s@gmail.com">10varshini.s@gmail.com</a>
-    <p class="social"><a href="https://www.linkedin.com/in/varshini-s-10022003v/">LinkedIn</a> <a href="https://github.com/Varshhhhh10">GitHub</a> <a href="#main">Back to top</a></p>
-    <p class="fine">© 2026 Varshini S. Bengaluru, India.</p>
-  </div>
+<footer>
+  <div class="wrap"><p>© 2026 Varshini S. Bengaluru, India.</p> <a href="#main">Back to top</a></div>
 </footer>
 
 <script src="assets/handwriting.js"></script>

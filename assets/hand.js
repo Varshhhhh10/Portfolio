@@ -12,7 +12,7 @@ const Hand = {
   },
 
   mount(el, data) {
-    const label = el.innerText.replace(/\s+/g, " ").trim();
+    const label = el.textContent.replace(/\s+/g, " ").trim();
     el.classList.add("real");
     el.style.aspectRatio = `${data.w} / ${data.h}`;
     const art = document.createElement("span");
