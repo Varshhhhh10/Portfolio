@@ -44,7 +44,7 @@ if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: 
   });
 
   // Links: pulled slightly towards the cursor.
-  document.querySelectorAll(".button, .link, nav a, .social a").forEach((a) => {
+  document.querySelectorAll(".button, .link, .social a").forEach((a) => {
     a.addEventListener("pointermove", (e) => {
       const r = a.getBoundingClientRect();
       a.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.18}px ${(e.clientY - r.top - r.height / 2) * 0.25}px`;
