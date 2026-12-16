@@ -21,13 +21,6 @@ if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: 
     name.addEventListener("pointerleave", look(0));
   }
 
-  // Logo: writes itself again.
-  const logo = document.querySelector(".logo");
-  logo.addEventListener("pointerenter", () => {
-    const art = logo.querySelector(".real > span");
-    if (art && !art.getAnimations({ subtree: true }).length) Hand.write(art);
-  });
-
   // Project cards: tilt towards the cursor under a moving light.
   document.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("pointermove", (e) => {
