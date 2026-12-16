@@ -2,29 +2,24 @@
 if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
   document.documentElement.classList.add("hovers");
 
-  // Intro: the letters of the name lean away from the cursor.
+  // Intro: a lens over the printed name shows the handwritten one beneath.
   const name = document.querySelector("h1 .name");
-  const full = name.textContent;
-  name.innerHTML = '<span class="sr-only"></span><span aria-hidden="true"></span>';
-  name.firstChild.textContent = full;
-  const letters = [...full].map((c) => {
-    if (c === " ") { name.lastChild.append(" "); return null; }
-    const s = document.createElement("span");
-    s.className = "letter";
-    s.textContent = c;
-    name.lastChild.append(s);
-    return s;
-  }).filter(Boolean);
-  name.addEventListener("pointermove", (e) => {
-    const box = name.getBoundingClientRect();
-    letters.forEach((s) => {
-      const dx = box.left + s.offsetLeft - name.offsetLeft + s.offsetWidth / 2 - e.clientX;
-      const pull = Math.max(0, 1 - Math.abs(dx) / 240);
-      s.style.transform = `translateX(${Math.sign(dx) * pull * 7}px) skewX(${-Math.sign(dx) * pull * 11}deg) scaleY(${1 + pull * 0.14})`;
-      s.style.color = `color-mix(in srgb, var(--ink) ${Math.round(pull * 100)}%, var(--red))`;
-    });
-  });
-  name.addEventListener("pointerleave", () => letters.forEach((s) => s.removeAttribute("style")));
+  const written = (window.HANDWRITING || {}).signature;
+  if (written && written.img) {
+    const lens = document.createElement("span");
+    lens.className = "lens";
+    lens.setAttribute("aria-hidden", "true");
+    lens.innerHTML = "<span></span>";
+    lens.firstChild.style.setProperty("--src", `url("${written.img}")`);
+    name.append(lens);
+    const look = (size) => (e) => {
+      const r = lens.getBoundingClientRect();
+      lens.style.clipPath = `circle(${size}em at ${e.clientX - r.left}px ${e.clientY - r.top}px)`;
+    };
+    name.addEventListener("pointerenter", look(0));
+    name.addEventListener("pointermove", look(0.72));
+    name.addEventListener("pointerleave", look(0));
+  }
 
   // Logo: writes itself again.
   const logo = document.querySelector(".logo");
