@@ -75,8 +75,9 @@ h1 .hand.real { width: 2.05em; vertical-align: -.16em; }
 .does h2 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.15; color: var(--red); margin-bottom: 16px; }
 .does p + p { margin-top: 12px; }
 .big-list { font-size: clamp(2.2rem, 4.5vw, 4.1rem); line-height: 1.3; }
-.big-list li { transition: color .2s; }
-.big-list li:hover { color: var(--red); }
+.big-list li { width: fit-content; transition: color .25s; }
+.big-list:has(li:hover) li { color: #b5b2a6; }
+.big-list li:hover, .big-list:has(li:hover) li:hover { color: var(--red); }
 
 .poster { font-size: clamp(2.9rem, 7vw, 6rem); line-height: 1.1; color: var(--red); }
 .work { padding-block: 40px 100px; }
@@ -155,6 +156,41 @@ footer :focus-visible { outline-color: var(--paper); }
 @media (max-width: 420px) {
   nav a[href="#experience"] { display: none; }
 }
+/* Cursor effects; hover.js adds .hovers only for mice with motion allowed. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.letter { display: inline-block; transform-origin: 50% 100%; transition: transform .5s cubic-bezier(.2, 1.8, .4, 1), color .4s; }
+.name:hover .letter { transition: transform .12s ease-out, color .12s; }
+
+.hovers .card { position: relative; transition: transform .6s cubic-bezier(.2, 1.4, .4, 1), box-shadow .3s; }
+.hovers .card:hover { z-index: 1; transform: perspective(900px) rotateX(var(--tilt-x, 0)) rotateY(var(--tilt-y, 0)) scale(1.03); transition-duration: .18s, .3s; box-shadow: 0 24px 48px rgb(28 27 26 / .28); }
+.hovers .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 50%), rgb(255 110 90 / .34), transparent); }
+.hovers .card:hover::before { opacity: 1; }
+/* the steps light up in order, like a run of the system */
+.hovers .flow li::before { transition: background .2s, box-shadow .2s; }
+.hovers .card:hover .flow li::before { background: currentColor; box-shadow: 0 0 0 5px rgb(243 243 233 / .22); transition-delay: calc(var(--i) * .22s); }
+.hovers .flow li:nth-child(1) { --i: 0; }
+.hovers .flow li:nth-child(2) { --i: 1; }
+.hovers .flow li:nth-child(3) { --i: 2; }
+.hovers .flow li:nth-child(4) { --i: 3; }
+
+.hovers .more summary { position: relative; isolation: isolate; transition: color .25s; }
+.hovers .more summary span, .hovers .more summary::after { transition: color .25s, rotate .35s; }
+.hovers .more summary::before { content: ""; position: absolute; z-index: -1; inset: 0 -16px; background: var(--ink); transform: scaleY(0); transform-origin: var(--edge, top); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.hovers .more summary:hover::before { transform: none; }
+.hovers .more summary:hover, .hovers .more summary:hover span, .hovers .more summary:hover::after { color: var(--paper); }
+.hovers .more summary:hover::after { rotate: 90deg; }
+.hovers .more [open] summary:hover::after { rotate: none; }
+
+.hovers :is(.button, .link, nav a, .social a) { transition: translate .35s cubic-bezier(.2, 1.6, .4, 1), color .2s; }
+.hovers :is(nav a, .social a) { display: inline-block; }
+.hovers .button { position: relative; overflow: hidden; isolation: isolate; }
+.hovers .button:hover { background: var(--ink); }
+.hovers .button::before { content: ""; position: absolute; z-index: -1; left: var(--mx, 50%); top: var(--my, 50%); width: 420px; height: 420px; margin: -210px; border-radius: 50%; background: var(--crimson); transform: scale(0); transition: transform .45s ease-out; }
+.hovers .button:hover::before { transform: none; }
+
+.tag { position: fixed; z-index: 5; left: 0; top: 0; padding: 8px 14px; border-radius: 6px; background: var(--crimson); color: var(--paper); font: .9375rem/1.4 var(--mono); white-space: nowrap; pointer-events: none; opacity: 0; scale: .7; transition: opacity .2s, scale .3s cubic-bezier(.2, 1.6, .4, 1); }
+.tag.on { opacity: 1; scale: 1; }
+
 /* Scroll-linked motion: every effect runs backwards when scrolling up. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
